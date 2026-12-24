@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صيانة الأجهزة بالصور</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}main{max-width:900px;margin:auto}.card{background:#1e293b;border-radius:16px;padding:20px;margin:16px 0}button,select,textarea{font:inherit;padding:10px;border-radius:10px}button{background:#f59e0b;border:0;cursor:pointer;font-weight:700}.warn{background:#7f1d1d;padding:12px;border-radius:10px}img{max-width:100%;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}label{display:block;margin:8px 0}</style></head>
+<body><main><h1>🔧 صيانة الأجهزة بالصور</h1>
+<p>صوّر العطل، اوصفه، وخد تشخيصًا إرشاديًا وخطوات فحص آمنة.</p>
+<div class="warn">⚠️ التشخيص إرشادي مبني على وصفك، ومش بديل عن فني متخصص. الصورة للتوثيق في هذه النسخة. لو في ريحة حرق أو دخان أو بطارية منتفخة، افصل الجهاز فورًا وروح لفني.</div>
+<section class="card"><h2>أمثلة جاهزة</h2><div class="grid" id="examples"></div></section>
+<section class="card"><h2>تشخيص جديد</h2>
+<label>نوع الجهاز <select id="device"><option>موبايل</option><option>لاب توب</option><option>جهاز منزلي</option><option>إلكترونيات</option></select></label>
+<label>صورة العطل <input type="file" id="photo" accept="image/*" capture="environment"></label>
+<div id="preview"></div>
+<label>وصف المشكلة <textarea id="desc" rows="3" style="width:100%" placeholder="مثال: الشاشة مكسورة واللمس مش شغال"></textarea></label>
+<div id="symptoms"></div>
+<button id="go">شخّص</button></section>
+<section class="card" id="result" hidden></section>
+</main>
+<script>
+const faults=[
+{k:"شاشة",d:"موبايل",t:"كسر أو تلف الشاشة",u:"متوسط",c:["سقوط أو ضغط","تلف طبقة اللمس"],s:["جرّب إعادة التشغيل","اختبر اللمس في كل المناطق","انسخ بياناتك"],w:"متضغطش على الشاشة المكسورة"},
+{k:"بطارية منتفخة",d:"موبايل",t:"بطارية منتفخة — خطر",u:"عالٍ جدًا",c:["تلف خلايا البطارية"],s:["افصل الشاحن فورًا","متضغطش على الجهاز","روح لفني فورًا"],w:"خطر حريق — متستخدمش الجهاز"},
+{k:"بطارية",d:"موبايل",t:"ضعف البطارية أو الشحن",u:"منخفض",c:["عمر البطارية","كابل أو شاحن تالف"],s:["جرّب شاحنًا أصليًا","نضّف منفذ الشحن بحذر","راقب نسبة الشحن"],w:"متستخدمش شاحنًا منتفخًا أو ساخنًا"},
+{k:"مروحة",d:"جهاز منزلي",t:"مروحة لا تدور أو صوتها عالٍ",u:"متوسط",c:["مكثف ضعيف","أتربة أو احتكاك"],s:["افصل الكهرباء","لف الريش يدويًا بحذر","نضّف الأتربة"],w:"افصل الكهرباء قبل أي فحص"},
+{k:"غسالة",d:"جهاز منزلي",t:"غسالة لا تصرف المياه",u:"متوسط",c:["انسداد فلتر أو خرطوم","طلمبة صرف ضعيفة"],s:["افصل الكهرباء والمياه","نضّف الفلتر","اتأكد من الخرطوم"],w:"خلي بالك من المياه قرب الكهرباء"},
+{k:"سخونية",d:"لاب توب",t:"سخونية زائدة",u:"متوسط",c:["أتربة","معجون حراري جاف"],s:["نضّف فتحات التهوية","راقب حرارة المعالج","قلل الحمل"],w:"لو في ريحة حرق اقفل فورًا"},
+{k:"شاشة سوداء",d:"لاب توب",t:"شاشة سوداء",u:"متوسط",c:["رام","شاشة أو كابل"],s:["وصّل شاشة خارجية","جرّب إعادة تشغيل قسرية"],w:"متفكش الجهاز لو في ضمان"},
+{k:"صوت",d:"إلكترونيات",t:"مشكلة صوت",u:"منخفض",c:["سماعة","إعدادات"],s:["جرّب سماعات خارجية","راجع إعدادات الصوت"],w:""},
+{k:"مياه",d:"موبايل",t:"دخول مياه",u:"عالٍ",c:["تسرب سوائل"],s:["اقفل الجهاز فورًا","متشحنش","روح لفني"],w:"متستخدمش مجفف شعر ساخن"},
+{k:"ثلاجة",d:"جهاز منزلي",t:"ثلاجة لا تبرّد",u:"عالٍ",c:["تسرب فريون","موتور أو ترموستات"],s:["اتأكد من الباب","نضّف الكويل الخلفي","اسمع صوت الموتور"],w:"الفريون يحتاج فني"},
+{k:"تكييف",d:"جهاز منزلي",t:"تكييف ضعيف",u:"متوسط",c:["فلتر متسخ","نقص فريون"],s:["نضّف الفلتر","اتأكد من الوضع والدرجة"],w:"متفتحش دائرة الفريون"},
+{k:"كيبورد",d:"لاب توب",t:"أزرار لا تعمل",u:"منخفض",c:["أتربة","تلف كيبورد"],s:["جرّب كيبورد خارجي","نضّف بالهواء"],w:""},
+{k:"واي فاي",d:"إلكترونيات",t:"انقطاع الواي فاي",u:"منخفض",c:["راوتر","تعريف شبكة"],s:["أعد تشغيل الراوتر","حدّث التعريف"],w:""},
+{k:"دخان",d:"إلكترونيات",t:"دخان أو ريحة حرق",u:"عالٍ جدًا",c:["قصر كهربائي"],s:["افصل الكهرباء فورًا","متشغلش الجهاز","روح لفني"],w:"خطر حريق"},
+{k:"اهتزاز",d:"جهاز منزلي",t:"اهتزاز شديد",u:"متوسط",c:["عدم اتزان","رولمان بلي"],s:["اتأكد من استواء الأرض","قلل الحمل"],w:"افصل لو الصوت عنيف"}];
+const examples=[faults[0],faults[1],faults[3],faults[4]];
+examples.forEach(f=>{let b=document.createElement('button');b.textContent=f.t;b.onclick=()=>show(f);document.getElementById('examples').appendChild(b)});
+document.getElementById('photo').onchange=e=>{let f=e.target.files[0];if(f)document.getElementById('preview').innerHTML='<img alt="صورة العطل" src="'+URL.createObjectURL(f)+'">'};
+function show(f){let r=document.getElementById('result');r.hidden=false;r.innerHTML='<h2>'+f.t+'</h2><p>الاستعجال: <b>'+f.u+'</b></p><h3>أسباب محتملة</h3><ul>'+f.c.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>خطوات فحص آمنة</h3><ol>'+f.s.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(f.w?'<div class="warn">'+f.w+'</div>':'')+'<p>روح لفني لو المشكلة استمرت أو ظهرت علامات خطر.</p><button onclick="copySummary()">انسخ ملخص للفني</button> <button onclick="downloadReport()">نزّل تقرير</button>';window._f=f;r.scrollIntoView()}
+function copySummary(){navigator.clipboard&&navigator.clipboard.writeText('تشخيص إرشادي: '+window._f.t+' — الاستعجال '+window._f.u)}
+function downloadReport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['تشخيص إرشادي\n'+window._f.t+'\nالاستعجال: '+window._f.u],{type:'text/plain'}));a.download='device-repair-report.txt';a.click()}
+document.getElementById('go').onclick=()=>{let d=document.getElementById('desc').value;let f=faults.find(x=>d.includes(x.k))||faults.find(x=>x.d===document.getElementById('device').value)||faults[0];show(f)};
+</script></body></html>
