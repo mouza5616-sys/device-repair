@@ -7,16 +7,17 @@ An Arabic, right-to-left web app that helps users document a device fault with a
 ## Features / المميزات
 
 - Device types: phone, laptop, home appliance, electronics — موبايل، لاب توب، جهاز منزلي، إلكترونيات
-- Photo upload/camera capture for fault documentation — رفع أو تصوير صورة العطل للتوثيق
+- Photo upload/camera capture with a fault pin — رفع أو تصوير صورة العطل وتعليم مكانه بدبوس
+- Client-side photo analysis (no uploads, no API keys): color, brightness and texture/edge statistics of the pinned region suggest crack-like texture, dark/black screen, rust/scorch tint, or moisture oxidation, combined with symptoms to rank the indicative diagnosis — تحليل صورة داخل المتصفح من غير رفع أو مفاتيح API: ألوان وإضاءة وملمس منطقة العطل ترجّح كسرًا أو شاشة سوداء أو صدأ/حرق أو أكسدة رطوبة، وتندمج مع الأعراض لترتيب التشخيص الإرشادي
 - 4 ready examples and a 15-fault knowledge base — 4 أمثلة جاهزة وقاعدة 15 عطلًا شائعًا
 - Urgency level, likely causes, safe checks, and safety warnings — درجة الاستعجال والأسباب وخطوات الفحص والتحذيرات
 - Copy a summary for a technician and download a report — نسخ ملخص للفني وتنزيل تقرير
 
 ## Disclaimer / تنبيه
 
-The diagnosis is indicative and based on the user's description. It is **not** a replacement for a qualified technician. In this version the photo is for documentation only. If there is smoke, a burning smell, or a swollen battery, disconnect the device immediately and visit a technician.
+The diagnosis is indicative, based on the user's description, symptoms, and simple in-browser photo heuristics (lighting and shadows can mislead it). It is **not** a replacement for a qualified technician and cannot confirm a fault. If there is smoke, a burning smell, or a swollen battery, disconnect the device immediately and visit a technician.
 
-التشخيص إرشادي ومبني على وصف المستخدم، و**مش بديل** عن فني متخصص. الصورة في النسخة دي للتوثيق. لو في دخان أو ريحة حرق أو بطارية منتفخة، افصل الجهاز فورًا وروح لفني.
+التشخيص إرشادي ومبني على وصف المستخدم والأعراض وتحليل بسيط للصورة داخل المتصفح (الإضاءة والظل ممكن يضللوه)، و**مش بديل** عن فني متخصص ومش بيأكد العطل. لو في دخان أو ريحة حرق أو بطارية منتفخة، افصل الجهاز فورًا وروح لفني.
 
 ## Run / التشغيل
 

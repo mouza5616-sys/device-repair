@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>صيانة الأجهزة بالصور</title>
-<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}main{max-width:900px;margin:auto}.card{background:#1e293b;border-radius:16px;padding:20px;margin:16px 0}button,select,textarea{font:inherit;padding:10px;border-radius:10px}button{background:#f59e0b;border:0;cursor:pointer;font-weight:700}.warn{background:#7f1d1d;padding:12px;border-radius:10px}img{max-width:100%;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}label{display:block;margin:8px 0}</style></head>
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}main{max-width:900px;margin:auto}.card{background:#1e293b;border-radius:16px;padding:20px;margin:16px 0}button,select,textarea{font:inherit;padding:10px;border-radius:10px}button{background:#f59e0b;border:0;cursor:pointer;font-weight:700}.warn{background:#7f1d1d;padding:12px;border-radius:10px}.note{background:#164e63;padding:12px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}label{display:block;margin:8px 0}#preview{position:relative;display:inline-block;max-width:100%}#preview img{max-width:100%;border-radius:12px;display:block;cursor:crosshair}#pin{position:absolute;width:22px;height:22px;border:3px solid #f59e0b;border-radius:50%;background:rgba(245,158,11,.35);transform:translate(-50%,-50%);pointer-events:none}.finding{background:#0f172a;border-radius:10px;padding:10px;margin:8px 0}</style></head>
 <body><main><h1>🔧 صيانة الأجهزة بالصور</h1>
-<p>صوّر العطل، اوصفه، وخد تشخيصًا إرشاديًا وخطوات فحص آمنة.</p>
-<div class="warn">⚠️ التشخيص إرشادي مبني على وصفك، ومش بديل عن فني متخصص. الصورة للتوثيق في هذه النسخة. لو في ريحة حرق أو دخان أو بطارية منتفخة، افصل الجهاز فورًا وروح لفني.</div>
+<p>صوّر العطل، علّم مكانه على الصورة، اوصف الأعراض، وخد تشخيصًا إرشاديًا وخطوات فحص آمنة.</p>
+<div class="warn">⚠️ التشخيص إرشادي ومش بديل عن فني متخصص. تحليل الصورة بيحصل في متصفحك (ألوان وإضاءة وملمس منطقة العطل) وبيساعد يرجّح احتمالات، لكنه مش بيأكد العطل. لو في ريحة حرق أو دخان أو بطارية منتفخة، افصل الجهاز فورًا وروح لفني.</div>
 <section class="card"><h2>أمثلة جاهزة</h2><div class="grid" id="examples"></div></section>
 <section class="card"><h2>تشخيص جديد</h2>
 <label>نوع الجهاز <select id="device"><option>موبايل</option><option>لاب توب</option><option>جهاز منزلي</option><option>إلكترونيات</option></select></label>
 <label>صورة العطل <input type="file" id="photo" accept="image/*" capture="environment"></label>
 <div id="preview"></div>
+<p class="note" id="pinHint" hidden>دوس على مكان العطل في الصورة عشان التحليل يركّز عليه. لو مدوستش، هيتحلل وسط الصورة.</p>
 <label>وصف المشكلة <textarea id="desc" rows="3" style="width:100%" placeholder="مثال: الشاشة مكسورة واللمس مش شغال"></textarea></label>
-<div id="symptoms"></div>
+<div id="symptoms"><h3>أعراض وعلامات خطر</h3></div>
 <button id="go">شخّص</button></section>
 <section class="card" id="result" hidden></section>
 </main>
@@ -32,11 +33,67 @@ const faults=[
 {k:"واي فاي",d:"إلكترونيات",t:"انقطاع الواي فاي",u:"منخفض",c:["راوتر","تعريف شبكة"],s:["أعد تشغيل الراوتر","حدّث التعريف"],w:""},
 {k:"دخان",d:"إلكترونيات",t:"دخان أو ريحة حرق",u:"عالٍ جدًا",c:["قصر كهربائي"],s:["افصل الكهرباء فورًا","متشغلش الجهاز","روح لفني"],w:"خطر حريق"},
 {k:"اهتزاز",d:"جهاز منزلي",t:"اهتزاز شديد",u:"متوسط",c:["عدم اتزان","رولمان بلي"],s:["اتأكد من استواء الأرض","قلل الحمل"],w:"افصل لو الصوت عنيف"}];
+const symptomList=["مش بيشتغل خالص","صوت غريب","سخونية","ريحة حرق أو دخان","بطارية منتفخة","دخلته مياه","شاشة مكسورة أو سوداء","تسريب مياه","اهتزاز شديد"];
+const symDiv=document.getElementById('symptoms');
+symptomList.forEach(s=>{let l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+s+'"> '+s;symDiv.appendChild(l)});
 const examples=[faults[0],faults[1],faults[3],faults[4]];
-examples.forEach(f=>{let b=document.createElement('button');b.textContent=f.t;b.onclick=()=>show(f);document.getElementById('examples').appendChild(b)});
-document.getElementById('photo').onchange=e=>{let f=e.target.files[0];if(f)document.getElementById('preview').innerHTML='<img alt="صورة العطل" src="'+URL.createObjectURL(f)+'">'};
-function show(f){let r=document.getElementById('result');r.hidden=false;r.innerHTML='<h2>'+f.t+'</h2><p>الاستعجال: <b>'+f.u+'</b></p><h3>أسباب محتملة</h3><ul>'+f.c.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>خطوات فحص آمنة</h3><ol>'+f.s.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(f.w?'<div class="warn">'+f.w+'</div>':'')+'<p>روح لفني لو المشكلة استمرت أو ظهرت علامات خطر.</p><button onclick="copySummary()">انسخ ملخص للفني</button> <button onclick="downloadReport()">نزّل تقرير</button>';window._f=f;r.scrollIntoView()}
-function copySummary(){navigator.clipboard&&navigator.clipboard.writeText('تشخيص إرشادي: '+window._f.t+' — الاستعجال '+window._f.u)}
-function downloadReport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['تشخيص إرشادي\n'+window._f.t+'\nالاستعجال: '+window._f.u],{type:'text/plain'}));a.download='device-repair-report.txt';a.click()}
-document.getElementById('go').onclick=()=>{let d=document.getElementById('desc').value;let f=faults.find(x=>d.includes(x.k))||faults.find(x=>x.d===document.getElementById('device').value)||faults[0];show(f)};
+examples.forEach(f=>{let b=document.createElement('button');b.textContent=f.t;b.onclick=()=>show(f,[]);document.getElementById('examples').appendChild(b)});
+let pin={x:.5,y:.5},imgEl=null;
+document.getElementById('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let p=document.getElementById('preview');p.innerHTML='<img alt="صورة العطل" src="'+URL.createObjectURL(f)+'"><div id="pin" style="left:50%;top:50%"></div>';imgEl=p.querySelector('img');pin={x:.5,y:.5};document.getElementById('pinHint').hidden=false;
+imgEl.onclick=ev=>{let r=imgEl.getBoundingClientRect();pin={x:(ev.clientX-r.left)/r.width,y:(ev.clientY-r.top)/r.height};let d=document.getElementById('pin');d.style.left=(pin.x*100)+'%';d.style.top=(pin.y*100)+'%'}};
+// --- Client-side photo analysis: pure pixel statistics, runs locally, no upload ---
+function analyzePixels(data,w,h){
+ let n=w*h,bright=0,dark=0,white=0,burn=0,corrosion=0,sat=0,edges=0;
+ let gray=new Float32Array(n);
+ for(let i=0;i<n;i++){let r=data[i*4],g=data[i*4+1],b=data[i*4+2];let y=.299*r+.587*g+.114*b;gray[i]=y;bright+=y;
+  if(y<45)dark++; if(y>215&&Math.max(r,g,b)-Math.min(r,g,b)<35)white++;
+  if(r>70&&r>g*1.35&&r>b*1.6&&y<150)burn++;               // reddish-brown: rust / scorch tint
+  if((g>r*1.15&&g>=b)||(b>r*1.2&&g>r))corrosion++;          // green/blue tint: oxidation / moisture
+  sat+=Math.max(r,g,b)-Math.min(r,g,b)}
+ for(let yy=0;yy<h;yy++)for(let xx=0;xx<w-1;xx++){if(Math.abs(gray[yy*w+xx]-gray[yy*w+xx+1])>42)edges++}
+ return{brightness:bright/n,darkRatio:dark/n,whiteRatio:white/n,burnRatio:burn/n,corrosionRatio:corrosion/n,saturation:sat/n,edgeRatio:edges/Math.max(1,(w-1)*h)}}
+function findingsFromStats(s,device){
+ let out=[];
+ if(s.edgeRatio>.16)out.push({t:"ملمس متكسر أو خطوط كتير في منطقة العطل — ممكن يكون كسر أو شرخ أو خدوش عميقة",k:"شاشة",w:3});
+ else if(s.edgeRatio>.09)out.push({t:"ملمس خشن أو غير منتظم في منطقة العطل",k:"شاشة",w:1});
+ if(s.darkRatio>.55)out.push({t:"المنطقة غامقة جدًا — ممكن تكون شاشة مطفية/سوداء أو احتراق أو ظل قوي، صوّر بإضاءة أحسن للتأكيد",k:"شاشة سوداء",w:2});
+ if(s.burnRatio>.06)out.push({t:"لون بني/محمر في المنطقة — ممكن يكون صدأ أو أثر سخونية/حرق",k:"دخان",w:3});
+ if(s.corrosionRatio>.10)out.push({t:"لون أخضر/أزرق في المنطقة — ممكن يكون أكسدة من رطوبة أو مياه",k:"مياه",w:2});
+ if(s.whiteRatio>.35)out.push({t:"مناطق بيضاء واسعة — ممكن يكون ترسبات أملاح/جير أو انعكاس إضاءة",k:"غسالة",w:1});
+ if(s.brightness<35)out.push({t:"الصورة ضلمة عمومًا، التحليل ضعيف — صوّر تاني بإضاءة أقوى",k:"",w:0});
+ if(!out.length)out.push({t:"تحليل الصورة ملقاش علامة واضحة في المنطقة دي — التشخيص هيعتمد أكتر على وصفك والأعراض",k:"",w:0});
+ return out}
+function analyzePhoto(){
+ if(!imgEl||!imgEl.naturalWidth)return Promise.resolve([]);
+ return new Promise(res=>{try{
+  let c=document.createElement('canvas');let S=160;c.width=S;c.height=S;let ctx=c.getContext('2d');
+  let iw=imgEl.naturalWidth,ih=imgEl.naturalHeight,box=Math.min(iw,ih)*.45;
+  let sx=Math.min(Math.max(pin.x*iw-box/2,0),iw-box),sy=Math.min(Math.max(pin.y*ih-box/2,0),ih-box);
+  ctx.drawImage(imgEl,sx,sy,box,box,0,0,S,S);
+  let d=ctx.getImageData(0,0,S,S).data;
+  res(findingsFromStats(analyzePixels(d,S,S),document.getElementById('device').value));
+ }catch(e){res([])}})}
+function show(f,findings){let r=document.getElementById('result');r.hidden=false;
+ let fh=findings&&findings.length?'<h3>تحليل الصورة (إرشادي، في متصفحك)</h3>'+findings.map(x=>'<div class="finding">'+x.t+'</div>').join(''):'';
+ r.innerHTML='<h2>'+f.t+'</h2><p>الاستعجال: <b>'+f.u+'</b></p>'+fh+'<h3>أسباب محتملة</h3><ul>'+f.c.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>خطوات فحص آمنة</h3><ol>'+f.s.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(f.w?'<div class="warn">'+f.w+'</div>':'')+'<p>روح لفني لو المشكلة استمرت أو ظهرت علامات خطر.</p><button onclick="copySummary()">انسخ ملخص للفني</button> <button onclick="downloadReport()">نزّل تقرير</button>';
+ window._f=f;window._findings=findings||[];r.scrollIntoView()}
+function summaryText(){let t='تشخيص إرشادي: '+window._f.t+' — الاستعجال '+window._f.u;
+ if(window._findings&&window._findings.length)t+='\nتحليل الصورة: '+window._findings.map(x=>x.t).join('؛ ');
+ return t+'\n(تشخيص إرشادي مش بديل عن فني)'}
+function copySummary(){navigator.clipboard&&navigator.clipboard.writeText(summaryText())}
+function downloadReport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([summaryText()],{type:'text/plain'}));a.download='device-repair-report.txt';a.click()}
+document.getElementById('go').onclick=async()=>{
+ let d=document.getElementById('desc').value,dev=document.getElementById('device').value;
+ let syms=[...document.querySelectorAll('#symptoms input:checked')].map(x=>x.value);
+ let findings=await analyzePhoto();
+ let score=faults.map(f=>{let sc=0;
+  if(d.includes(f.k))sc+=5;
+  if(f.d===dev)sc+=1;
+  syms.forEach(s=>{if(s.includes(f.k)||f.t.includes(s.split(' ')[0]))sc+=4});
+  if(syms.includes("ريحة حرق أو دخان")&&f.k==="دخان")sc+=8;
+  if(syms.includes("بطارية منتفخة")&&f.k==="بطارية منتفخة")sc+=8;
+  if(syms.includes("دخلته مياه")&&f.k==="مياه")sc+=8;
+  findings.forEach(x=>{if(x.k&&x.k===f.k)sc+=x.w});
+  return{f,sc}}).sort((a,b)=>b.sc-a.sc);
+ show(score[0].sc>0?score[0].f:(faults.find(x=>x.d===dev)||faults[0]),findings)};
 </script></body></html>
